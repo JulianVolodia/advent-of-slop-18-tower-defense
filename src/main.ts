@@ -12,6 +12,8 @@ const START_GOLD = 150;
 const INCOME = 3; // gold per second, on top of kill rewards
 const PATH_CLEARANCE = 30; // towers must stand this far from the road
 const TOWER_SPACING = 38;
+const STAGE_2_AT = 12; // seconds: toy soldiers join the elves
+const STAGE_3_AT = 35; // seconds: snow brutes join
 
 // The road the army walks. The first point is off-screen, the last one is the village.
 const PATH: Vec[] = [
@@ -148,7 +150,7 @@ function distToPath(p: Vec): number {
 
 function canPlace(p: Vec): boolean {
   if (p.x < 24 || p.x > W - 24 || p.y < 24 || p.y > PLAY_H - 24) return false;
-  if (p.x < 270 && p.y < 110) return false; // under the HUD panel
+  if (p.x < 330 && p.y > PLAY_H - 140) return false; // under the HUD panel
   if (distToPath(p) < PATH_CLEARANCE) return false;
   if (Math.hypot(p.x - VILLAGE.x, p.y - VILLAGE.y) < 60) return false;
   return game.towers.every((t) => Math.hypot(p.x - t.x, p.y - t.y) >= TOWER_SPACING);
@@ -160,8 +162,8 @@ function spawnEnemy(): void {
   const t = game.elapsed;
   const r = Math.random();
   let kind: EnemyKind = 'elf';
-  if (t > 35 && r < 0.18) kind = 'brute';
-  else if (t > 12 && r < 0.45) kind = 'soldier';
+  if (t >= STAGE_3_AT && r < 0.18) kind = 'brute';
+  else if (t >= STAGE_2_AT && r < 0.45) kind = 'soldier';
   const def = ENEMY_KINDS[kind];
   const start = PATH[0]!;
   game.enemies.push({ id: game.nextId++, kind, hp: def.hp, maxHp: def.hp, d: 0, slow: 0, x: start.x, y: start.y });
@@ -277,7 +279,7 @@ canvas.height = H;
 canvas.setAttribute('role', 'img');
 canvas.setAttribute('aria-label', "Tower defense: hold out for 60 seconds against Santa's army");
 canvas.style.cssText =
-  'display:block;width:100%;max-width:960px;height:auto;margin:0 auto;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.4);cursor:pointer;touch-action:none';
+  'display:block;width:100%;max-width:880px;height:auto;margin:0 auto;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.4);cursor:pointer;touch-action:none';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
@@ -489,9 +491,12 @@ function drawToolbar(): void {
 
 function drawHud(): void {
   const c = ctx!;
+  // Drawn in the bottom-left corner: the panel's own coordinates start at (12, 12).
+  c.save();
+  c.translate(0, PLAY_H - 144);
   c.fillStyle = 'rgba(15,37,54,0.8)';
   c.beginPath();
-  c.roundRect(12, 12, 250, 98, 10);
+  c.roundRect(12, 12, 310, 132, 10);
   c.fill();
   c.textAlign = 'left';
   c.fillStyle = '#fff';
@@ -507,11 +512,24 @@ function drawHud(): void {
   c.fillRect(26, 74, 224, 8);
   c.fillStyle = '#7dff7d';
   c.fillRect(26, 74, 224 * Math.min(1, game.elapsed / GOAL_TIME), 8);
+  // Difficulty rises in three stages (see README for the full schedule).
+  const stage =
+    game.elapsed < STAGE_2_AT
+      ? 'Stage 1 of 3: elves only'
+      : game.elapsed < STAGE_3_AT
+        ? 'Stage 2 of 3: toy soldiers join'
+        : 'Stage 3 of 3: snow brutes arrive';
+  c.font = 'bold 14px system-ui, sans-serif';
+  c.fillStyle = game.elapsed < STAGE_3_AT ? '#ffe9a6' : '#ff9f8a';
+  c.fillText(stage, 26, 104);
+  c.font = '13px system-ui, sans-serif';
+  c.fillStyle = 'rgba(255,255,255,0.75)';
+  c.fillText(`Enemies on the field: ${game.enemies.length}`, 26, 124);
   if (game.towers.length === 0 && game.status === 'playing') {
-    c.font = '13px system-ui, sans-serif';
     c.fillStyle = '#ffe9a6';
-    c.fillText('Pick a tower, then click the snow to build.', 26, 100);
+    c.fillText('Pick a tower, then click the snow to build.', 26, 124);
   }
+  c.restore();
 }
 
 function drawGhost(): void {
