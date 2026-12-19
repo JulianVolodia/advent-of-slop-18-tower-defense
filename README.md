@@ -1,32 +1,23 @@
-# My Advent of AI Slop entry
+# Tower defense
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+Made for [Advent of AI Slop](https://advent-of-slop.quesma.com), day 18: "Santa's coming to town. Unfortunately, so is
+his entire army. Build a tower defense game where the goal is to survive for at least one minute."
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+Build towers along the snowy road and hold out for 60 seconds. If too many of Santa's elves, toy soldiers and snow
+brutes reach the village, it falls.
 
-## Publishing
+- **Snowball**: cheap and quick, single target.
+- **Candy cannon**: slow, heavy shot with splash damage.
+- **Icicle**: weak, but slows enemies down.
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+Controls: click the snow to build (keys 1 to 3 or the toolbar pick the tower), click or press R to play again after
+the game ends.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+## Sources
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+No external data, pictures or sounds. Everything is drawn in code on a canvas.
 
-## More
+## How it was made
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
-
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
-
-```sh
-pnpm install
-pnpm dev      # http://localhost:5173/
-pnpm build
-```
+Built with Claude (Anthropic's model) in Claude Code, from a single prompt for the day's task. Plain TypeScript and
+the HTML canvas, no game library. Built with Vite and pnpm, published with GitHub Pages.
