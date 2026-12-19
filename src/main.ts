@@ -524,10 +524,11 @@ function drawHud(): void {
   c.fillText(stage, 26, 104);
   c.font = '13px system-ui, sans-serif';
   c.fillStyle = 'rgba(255,255,255,0.75)';
-  c.fillText(`Enemies on the field: ${game.enemies.length}`, 26, 124);
   if (game.towers.length === 0 && game.status === 'playing') {
     c.fillStyle = '#ffe9a6';
     c.fillText('Pick a tower, then click the snow to build.', 26, 124);
+  } else {
+    c.fillText(`Enemies on the field: ${game.enemies.length}`, 26, 124);
   }
   c.restore();
 }
